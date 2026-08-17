@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="bn">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Amar Jomi</title>
+<style>
+*{box-sizing:border-box}body{margin:0;font-family:Arial,sans-serif;background:#f5f8f5;color:#17221a}
+header{background:#087a42;color:white;padding:18px 16px;position:sticky;top:0;z-index:3}
+.logo{font-size:25px;font-weight:800}.sub{opacity:.85;font-size:12px;margin-top:3px}
+.search{margin-top:14px;background:white;border-radius:14px;padding:12px;color:#555;width:100%;border:0;font-size:15px}
+.wrap{max-width:760px;margin:auto;padding:14px}.title{font-size:21px;font-weight:800;margin:8px 2px 14px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}.card{background:white;border-radius:17px;overflow:hidden;box-shadow:0 2px 10px #00000010}
+.photo{height:145px;background:linear-gradient(135deg,#b9d69b,#5c9b58);display:flex;align-items:center;justify-content:center;font-size:48px}
+.info{padding:12px}.name{font-weight:800;font-size:16px}.price{color:#087a42;font-weight:800;margin:6px 0}.loc{font-size:12px;color:#657067}.size{font-size:12px;margin-top:5px}
+button{border:0;border-radius:12px;padding:11px 14px;font-weight:700;cursor:pointer}.view{background:#087a42;color:#fff;width:100%;margin-top:10px}
+.back{background:#e8eee9;color:#087a42}.detail{background:white;border-radius:18px;overflow:hidden}.hero{height:250px;background:linear-gradient(135deg,#b9d69b,#5c9b58);display:flex;align-items:center;justify-content:center;font-size:80px}
+.pad{padding:18px}.tag{display:inline-block;background:#e8f4ec;color:#087a42;border-radius:20px;padding:7px 10px;font-size:12px;margin:3px}
+.actions{display:flex;gap:9px;margin-top:18px}.actions button{flex:1}.call{background:#087a42;color:white}.wa{background:#20a85a;color:white}
+.admin{margin-top:20px;border-top:1px solid #ddd;padding-top:16px}.admin input,.admin textarea{width:100%;padding:11px;border:1px solid #d8ded9;border-radius:10px;margin:5px 0 9px}.admin button{background:#17221a;color:white;width:100%}
+.note{font-size:12px;color:#69746c;margin:15px 2px}.hidden{display:none}
+@media(max-width:420px){.grid{grid-template-columns:1fr}}
+</style></head>
+<body>
+<header><div class="logo">🌿 Amar Jomi</div><div class="sub">আপনার এলাকার জমি খুঁজুন সহজে</div>
+<input id="search" class="search" placeholder="Area, location বা land size খুঁজুন..." oninput="render()"></header>
+<main class="wrap"><div id="app"></div></main>
+<script>
+const defaultData=[
+{id:1,name:"5 Katha Residential Land",price:"₹8,50,000",loc:"Malda Town",size:"5 Katha",road:"16 ft",type:"Residential",desc:"শান্ত এলাকায় residential purpose-এর জন্য উপযুক্ত জমি। Main road-এর কাছে।"},
+{id:2,name:"3 Katha Land",price:"₹5,40,000",loc:"English Bazar",size:"3 Katha",road:"12 ft",type:"Residential",desc:"বাড়ি করার জন্য উপযুক্ত জমি। বিদ্যুৎ ও রাস্তার সুবিধা কাছেই।"},
+{id:3,name:"10 Katha Commercial Land",price:"₹18,00,000",loc:"NH Road Area",size:"10 Katha",road:"30 ft",type:"Commercial",desc:"দোকান/ব্যবসার জন্য ভালো location। প্রধান রাস্তার পাশে।"}
+];
+let data=JSON.parse(localStorage.getItem("amarJomi")||"null")||defaultData;
+function save(){localStorage.setItem("amarJomi",JSON.stringify(data))}
+function render(){
+ const q=(document.getElementById("search")?.value||"").toLowerCase();
+ const list=data.filter(x=>(x.name+x.loc+x.size+x.type).toLowerCase().includes(q));
+ document.getElementById("app").innerHTML=`<div class="title">Available Land</div>
+ <div class="grid">${list.map(x=>`<div class="card"><div class="photo">🏡</div><div class="info">
+ <div class="name">${x.name}</div><div class="price">${x.price}</div><div class="loc">📍 ${x.loc}</div><div class="size">📐 ${x.size} • 🛣️ ${x.road}</div>
+ <button class="view" onclick="detail(${x.id})">View Details</button></div></div>`).join("")}</div>
+ <div class="admin"><button onclick="admin()">⚙️ Admin / Edit Demo</button></div>
+ <div class="note">Demo version: data এই ফোনের browser-এ save হবে।</div>`;
+}
+function detail(id){
+ const x=data.find(a=>a.id===id);
+ document.getElementById("app").innerHTML=`<button class="back" onclick="render()">← Back</button><div style="height:12px"></div>
+ <div class="detail"><div class="hero">🏡</div><div class="pad"><span class="tag">${x.type}</span><span class="tag">${x.size}</span>
+ <h1>${x.name}</h1><h2 style="color:#087a42">${x.price}</h2><p>📍 ${x.loc}</p><p>🛣️ Road: ${x.road}</p><p>${x.desc}</p>
+ <div class="actions"><button class="call" onclick="location.href='tel:+919609770578'">📞 Call</button><button class="wa" onclick="location.href='https://wa.me/919609770578?text='+encodeURIComponent('I am interested in '+x.name)">💬 WhatsApp</button></div></div></div>`;
+}
+function admin(){
+ document.getElementById("app").innerHTML=`<button class="back" onclick="render()">← Back</button><div class="title">Admin Panel</div>
+ <div class="admin"><label>Property name</label><input id="n" placeholder="5 Katha Land"><label>Price</label><input id="p" placeholder="₹8,50,000">
+ <label>Location</label><input id="l" placeholder="Your Area"><label>Size</label><input id="s" placeholder="5 Katha"><label>Road Width</label><input id="r" placeholder="16 ft">
+ <label>Description</label><textarea id="d" rows="4" placeholder="Property details"></textarea><button onclick="add()">+ Add Property</button></div>
+ <div class="note">Demo admin: নতুন listing যোগ করলে browser-এ save থাকবে।</div>
+ <div id="adminlist">${data.map(x=>`<div class="card" style="margin:8px 0;padding:12px"><b>${x.name}</b><br>${x.price} • ${x.loc}<br><button style="margin-top:8px" onclick="del(${x.id})">Delete</button></div>`).join("")}</div>`;
+}
+function add(){
+ const n=document.getElementById("n").value||"New Land",p=document.getElementById("p").value||"Price on request",l=document.getElementById("l").value||"Local Area",s=document.getElementById("s").value||"Land",r=document.getElementById("r").value||"12 ft",d=document.getElementById("d").value||"";
+ data.unshift({id:Date.now(),name:n,price:p,loc:l,size:s,road:r,type:"Residential",desc:d});save();admin();
+}
+function del(id){data=data.filter(x=>x.id!==id);save();admin()}
+render();
+</script></body></html>
